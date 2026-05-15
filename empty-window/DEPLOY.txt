@@ -1,0 +1,14 @@
+Share “空格赚钱” with friends (static site — only HTML)
+
+Files to publish
+  • index.html  ← use this as the site entry (same game as money-game.html)
+
+Fast options
+  1) Netlify Drop: https://app.netlify.com/drop — drag the folder that contains index.html, get a public URL.
+  2) GitHub Pages: put index.html in the repo root (or /docs), Settings → Pages → branch + folder, share https://<user>.github.io/<repo>/.
+  3) Cloudflare Pages / Vercel: new project → upload or connect git → publish directory = folder with index.html.
+  4) Local Wi‑Fi only: in this folder run  npx --yes serve .  then open the printed LAN link on phones on the same network.
+
+Notes
+  • No server or build step required.
+  • Game state stays in the browser (refresh resets progress).

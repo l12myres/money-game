@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta
+    name="description"
+    content="浏览器里按空格赚钱、升级店铺与收益速度——分享给好友即点即玩。"
+  />
+  <meta name="theme-color" content="#0f1419" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="空格赚钱" />
+  <meta
+    property="og:description"
+    content="浏览器里按空格赚钱、升级店铺与被动收益。"
+  />
+  <title>空格赚钱</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: system-ui, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: #0f1419;
+      color: #e8eef4;
+    }
+    h1 { font-size: 1rem; font-weight: 600; opacity: 0.7; margin-bottom: 0.5rem; }
+    .money {
+      font-size: clamp(2.5rem, 10vw, 4rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #7ee787;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum", "lnum";
+      display: inline-grid;
+      grid-template-columns: auto auto;
+      align-items: baseline;
+      justify-items: end;
+      column-gap: 0.06em;
+      line-height: 1.15;
+      min-height: 1.15em;
+    }
+    .money .currency { user-select: none; }
+    .money .digits {
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum", "lnum";
+      min-width: 1ch;
+      text-align: right;
+    }
+    .hint {
+      margin-top: 2rem;
+      font-size: 0.9rem;
+      opacity: 0.55;
+      max-width: min(32rem, calc(100% - 2rem));
+      text-align: center;
+      padding: 0 0.5rem;
+    }
+    .hint--mobile {
+      display: none;
+    }
+    kbd {
+      padding: 0.15em 0.45em;
+      border-radius: 4px;
+      background: #1c252e;
+      border: 1px solid #2d3a47;
+    }
+    .rate {
+      margin: 0.75rem 0 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #8bd5ff;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum", "lnum";
+    }
+    .cost-line {
+      margin: 0.4rem 0 0;
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: #b8c5d6;
+      opacity: 0.88;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum", "lnum";
+      max-width: min(32rem, calc(100% - 2rem));
+      text-align: center;
+      line-height: 1.35;
+      padding: 0 0.5rem;
+    }
+    .store-cost-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.25rem;
+      margin-top: 0.15rem;
+    }
+    .upgrade-wrap {
+      margin-top: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    #upgrade {
+      appearance: none;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      border: 1px solid #3d5a47;
+      background: #1a2e22;
+      color: #c8f7d0;
+      cursor: pointer;
+    }
+    #upgrade:hover:not(:disabled) {
+      background: #234a32;
+      border-color: #4a7a5a;
+    }
+    #upgrade:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .store-panel {
+      margin-top: 2rem;
+      padding-top: 1.75rem;
+      border-top: 1px solid #243040;
+      width: min(32rem, calc(100% - 2rem));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 0.65rem;
+    }
+    .store-panel h2 {
+      margin: 0;
+      font-size: 0.85rem;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      opacity: 0.65;
+    }
+    .store-passive {
+      margin: 0;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: #f0c674;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum", "lnum";
+    }
+    .store-actions {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .store-passive-sub {
+      margin: 0;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #d4b8f0;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum", "lnum";
+      max-width: 100%;
+      line-height: 1.35;
+    }
+    #unlockStore,
+    #upgradeStore,
+    #upgradeProfitSpeed {
+      appearance: none;
+      font: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.55rem 1rem;
+      border-radius: 8px;
+      border: 1px solid #5a4a2d;
+      background: #2a2318;
+      color: #f5e6c0;
+      cursor: pointer;
+    }
+    #unlockStore:hover:not(:disabled),
+    #upgradeStore:hover:not(:disabled),
+    #upgradeProfitSpeed:hover:not(:disabled) {
+      background: #3a3220;
+      border-color: #7a6638;
+    }
+    #unlockStore:disabled,
+    #upgradeStore:disabled,
+    #upgradeProfitSpeed:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .pop-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 50;
+    }
+    @keyframes profit-pop-rise {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, 14px) scale(0.86);
+      }
+      14% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -108px) scale(1.03);
+      }
+    }
+    .profit-pop {
+      position: fixed;
+      left: 0;
+      top: 0;
+      font-weight: 800;
+      font-size: clamp(1.05rem, 3.2vw, 1.4rem);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums lining-nums;
+      font-feature-settings: "tnum", "lnum";
+      animation: profit-pop-rise 0.88s ease-out forwards;
+    }
+    .profit-pop--space {
+      color: #7ee787;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+    }
+    .profit-pop--store {
+      color: #f0c674;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.55);
+    }
+    .mobile-controls {
+      display: none;
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 60;
+      box-sizing: border-box;
+      padding: 0.45rem 0.5rem calc(0.5rem + env(safe-area-inset-bottom, 0px));
+      gap: 0.4rem;
+      background: rgba(10, 14, 20, 0.94);
+      border-top: 1px solid #243040;
+      backdrop-filter: blur(12px);
+      justify-content: space-between;
+      align-items: stretch;
+      touch-action: manipulation;
+    }
+    .mobile-control {
+      flex: 1 1 0;
+      min-width: 0;
+      appearance: none;
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 0.65rem 0.35rem;
+      border-radius: 10px;
+      border: 1px solid #2d3a47;
+      background: #1c252e;
+      color: #e8eef4;
+      cursor: pointer;
+      line-height: 1.15;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .mobile-control:focus-visible {
+      outline: 2px solid #8bd5ff;
+      outline-offset: 2px;
+    }
+    .mobile-control:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .mobile-control--earn {
+      flex: 1.15 1 0;
+      border-color: #3d5a47;
+      background: #1a2e22;
+      color: #c8f7d0;
+    }
+    .mobile-control:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+    @media (max-width: 768px) {
+      body {
+        padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+      }
+      .mobile-controls {
+        display: flex;
+      }
+      .hint--desktop {
+        display: none;
+      }
+      .hint--mobile {
+        display: block;
+      }
+      #upgrade {
+        display: none !important;
+      }
+      .store-buttons-desktop {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>余额</h1>
+  <div class="money" id="display" aria-live="polite" aria-atomic="true">
+    <span class="currency">$</span><span class="digits" id="digits">0</span>
+  </div>
+  <p class="rate" id="rate" aria-live="polite">按空格 +$1</p>
+  <p class="cost-line" id="spaceUpgradeCost" aria-live="polite"></p>
+  <div class="upgrade-wrap">
+    <button type="button" id="upgrade" aria-describedby="rate spaceUpgradeCost">升级</button>
+  </div>
+  <section class="store-panel" aria-label="店铺被动收入">
+    <h2>店铺</h2>
+    <p class="store-passive" id="storePassive" aria-live="polite">被动 +$0/秒 — 未解锁</p>
+    <div class="store-cost-stack" id="storeCostStackLocked" aria-live="polite">
+      <p class="cost-line" id="unlockCostLine"></p>
+    </div>
+    <div class="store-cost-stack" id="storeCostStackOpen" hidden aria-live="polite">
+      <p class="cost-line" id="payoutUpgradeCostLine"></p>
+      <p class="cost-line" id="profitSpeedUpgradeCostLine"></p>
+    </div>
+    <div class="store-actions">
+      <div class="store-buttons-desktop">
+        <button type="button" id="unlockStore">解锁店铺</button>
+        <button type="button" id="upgradeStore" hidden>升级店铺</button>
+        <button type="button" id="upgradeProfitSpeed" hidden>收益速度</button>
+      </div>
+      <p class="store-passive-sub" id="profitSpeedLine" hidden aria-live="polite"></p>
+    </div>
+  </section>
+  <p class="hint hint--desktop">按 <kbd>空格</kbd> 赚钱 · <kbd>U</kbd> 升级空格收入 · <kbd>S</kbd> 店铺（解锁或提高单次收益）· <kbd>P</kbd> 收益速度（开店后）</p>
+  <p class="hint hint--mobile">使用底部按钮赚钱和购买升级（连接键盘时仍可用快捷键）。</p>
+  <nav class="mobile-controls" id="mobileControls" aria-label="触摸操作">
+    <button type="button" class="mobile-control mobile-control--earn" id="touchEarn">赚钱</button>
+    <button type="button" class="mobile-control" id="touchSpaceUpgrade" aria-label="升级空格收入">空格+</button>
+    <button type="button" class="mobile-control" id="touchStore" aria-label="解锁店铺或升级单次收益">店铺</button>
+    <button type="button" class="mobile-control" id="touchProfitSpeed" aria-label="升级收益速度">速度</button>
+  </nav>
+  <div id="popLayer" class="pop-layer" aria-hidden="true"></div>
+  <script>
+    let money = 0;
+    /** Dollars earned each time Space is pressed. */
+    let perPress = 1;
+
+    /** Passive income: locked until paid; then dollars added every second. */
+    let storeUnlocked = false;
+    let passivePerSec = 0;
+    /** Store upgrades purchased after unlock (0 = base $1/sec). Cost = 50 + 10 * this. */
+    let passiveUpgradesDone = 0;
+
+    /**
+     * Profit speed: each second the store pays passivePerSec once per "profit".
+     * Count starts at 0 → 1 profit/sec; each upgrade +1 profit/sec (first buy → 2/sec).
+     * Next upgrade cost = 100 * (profitSpeedUpgrades + 1).
+     */
+    let profitSpeedUpgrades = 0;
+
+    const digitsEl = document.getElementById("digits");
+    const rateEl = document.getElementById("rate");
+    const spaceUpgradeCostEl = document.getElementById("spaceUpgradeCost");
+    const upgradeBtn = document.getElementById("upgrade");
+    const storePassiveEl = document.getElementById("storePassive");
+    const storeCostStackLocked = document.getElementById("storeCostStackLocked");
+    const storeCostStackOpen = document.getElementById("storeCostStackOpen");
+    const unlockCostLine = document.getElementById("unlockCostLine");
+    const payoutUpgradeCostLine = document.getElementById("payoutUpgradeCostLine");
+    const profitSpeedUpgradeCostLine = document.getElementById("profitSpeedUpgradeCostLine");
+    const unlockStoreBtn = document.getElementById("unlockStore");
+    const upgradeStoreBtn = document.getElementById("upgradeStore");
+    const profitSpeedLineEl = document.getElementById("profitSpeedLine");
+    const upgradeProfitSpeedBtn = document.getElementById("upgradeProfitSpeed");
+    const popLayer = document.getElementById("popLayer");
+    const balanceEl = document.getElementById("display");
+    const mobileControls = document.getElementById("mobileControls");
+    const touchEarn = document.getElementById("touchEarn");
+    const touchSpaceUpgrade = document.getElementById("touchSpaceUpgrade");
+    const touchStore = document.getElementById("touchStore");
+    const touchProfitSpeed = document.getElementById("touchProfitSpeed");
+    let renderFrame = null;
+    let passiveTimer = null;
+
+    const LOCALE = "zh-CN";
+
+    function formatDigits(n) {
+      return n.toLocaleString(LOCALE);
+    }
+
+    function upgradeCost() {
+      return 10 * perPress;
+    }
+
+    const STORE_UNLOCK_COST = 100;
+
+    function nextStoreUpgradeCost() {
+      return 50 + 10 * passiveUpgradesDone;
+    }
+
+    function profitsPerSecond() {
+      return 1 + profitSpeedUpgrades;
+    }
+
+    function nextProfitSpeedUpgradeCost() {
+      return 100 * (profitSpeedUpgrades + 1);
+    }
+
+    function passiveIncomeTotalPerSec() {
+      return passivePerSec * profitsPerSecond();
+    }
+
+    function showProfitPop(amount, kind) {
+      if (amount <= 0) return;
+      const r = balanceEl.getBoundingClientRect();
+      const jitterX = (Math.random() - 0.5) * 96;
+      const jitterY = (Math.random() - 0.5) * 20;
+
+      const el = document.createElement("div");
+      el.className = "profit-pop profit-pop--" + kind;
+      el.textContent = "+" + formatDigits(amount);
+      el.style.left = r.left + r.width / 2 + jitterX + "px";
+      el.style.top = r.top + r.height / 2 + jitterY + "px";
+      popLayer.appendChild(el);
+      el.addEventListener("animationend", () => el.remove(), { once: true });
+    }
+
+    /** One pop per store profit; extreme counts use one total pop to avoid lag. */
+    function showStoreProfitPops() {
+      const each = passivePerSec;
+      const n = profitsPerSecond();
+      if (each <= 0 || n <= 0) return;
+
+      const maxStaggered = 30;
+      if (n <= maxStaggered) {
+        const gapMs = Math.min(42, Math.max(16, Math.floor(380 / n)));
+        for (let i = 0; i < n; i++) {
+          setTimeout(() => showProfitPop(each, "store"), i * gapMs);
+        }
+        return;
+      }
+
+      showProfitPop(each * n, "store");
+    }
+
+    function syncUpgradeUI() {
+      const cost = upgradeCost();
+      const next = perPress + 1;
+      rateEl.textContent = "按空格 +$" + formatDigits(perPress);
+      const canAfford = money >= cost;
+      upgradeBtn.disabled = !canAfford;
+      upgradeBtn.textContent =
+        "花费 $" + formatDigits(cost) + " → 按空格 +$" + formatDigits(next);
+      upgradeBtn.setAttribute(
+        "aria-label",
+        canAfford
+          ? "花费 " + cost + " 美元，将按空格每次获得 " + next + " 美元"
+          : "还需 " + cost + " 美元，才能升级到按空格每次 " + next + " 美元"
+      );
+      spaceUpgradeCostEl.textContent =
+        "升级费用：$" +
+        formatDigits(cost) +
+        " · 升级后按空格 +$" +
+        formatDigits(next) +
+        "/次";
+    }
+
+    function ensurePassiveTimer() {
+      if (passiveTimer != null) return;
+      passiveTimer = setInterval(() => {
+        if (storeUnlocked && passivePerSec > 0) {
+          const gain = passivePerSec * profitsPerSecond();
+          money += gain;
+          showStoreProfitPops();
+          scheduleDisplay();
+        }
+      }, 1000);
+    }
+
+    function syncStoreUI() {
+      if (!storeUnlocked) {
+        profitSpeedLineEl.hidden = true;
+        upgradeProfitSpeedBtn.hidden = true;
+        storeCostStackOpen.hidden = true;
+        storeCostStackLocked.hidden = false;
+        unlockCostLine.textContent =
+          "解锁费用：$" + formatDigits(STORE_UNLOCK_COST) + " · 解锁后被动每秒 +$1";
+        storePassiveEl.textContent =
+          "被动 +$0/秒 — 解锁店铺后开始赚取被动收入";
+        unlockStoreBtn.hidden = false;
+        upgradeStoreBtn.hidden = true;
+        const canUnlock = money >= STORE_UNLOCK_COST;
+        unlockStoreBtn.disabled = !canUnlock;
+        unlockStoreBtn.textContent =
+          "花费 $" + formatDigits(STORE_UNLOCK_COST) + " → 解锁（每秒 +$1）";
+        unlockStoreBtn.setAttribute(
+          "aria-label",
+          canUnlock
+            ? "花费 100 美元解锁店铺，解锁后每秒被动获得 1 美元"
+            : "还需 100 美元才能解锁店铺"
+        );
+        return;
+      }
+
+      unlockStoreBtn.hidden = true;
+      upgradeStoreBtn.hidden = false;
+      profitSpeedLineEl.hidden = false;
+      upgradeProfitSpeedBtn.hidden = false;
+      storeCostStackLocked.hidden = true;
+      storeCostStackOpen.hidden = false;
+
+      storePassiveEl.textContent =
+        "店铺单次收益 +$" + formatDigits(passivePerSec);
+
+      const ps = profitsPerSecond();
+      const totalPassive = passiveIncomeTotalPerSec();
+      profitSpeedLineEl.textContent =
+        "收益速度：每秒 " +
+        formatDigits(ps) +
+        " 次收益 → 被动合计 $" +
+        formatDigits(totalPassive) +
+        "/秒";
+
+      const storeCost = nextStoreUpgradeCost();
+      const nextPassive = passivePerSec + 1;
+      payoutUpgradeCostLine.textContent =
+        "单次收益升级费用：$" +
+        formatDigits(storeCost) +
+        " · 升级后单次 +$" +
+        formatDigits(nextPassive);
+
+      const spdCost = nextProfitSpeedUpgradeCost();
+      const nextPs = ps + 1;
+      profitSpeedUpgradeCostLine.textContent =
+        "收益速度升级费用：$" +
+        formatDigits(spdCost) +
+        " · 升级后 " +
+        formatDigits(nextPs) +
+        " 次/秒";
+
+      const canAffordStore = money >= storeCost;
+      upgradeStoreBtn.disabled = !canAffordStore;
+      upgradeStoreBtn.textContent =
+        "花费 $" +
+        formatDigits(storeCost) +
+        " → 单次收益 +$" +
+        formatDigits(nextPassive);
+      upgradeStoreBtn.setAttribute(
+        "aria-label",
+        canAffordStore
+          ? "花费 " + storeCost + " 美元，将店铺单次收益提高到 " + nextPassive + " 美元"
+          : "还需 " + storeCost + " 美元才能进行下一次店铺单次收益升级"
+      );
+
+      const canAffordSpeed = money >= spdCost;
+      upgradeProfitSpeedBtn.disabled = !canAffordSpeed;
+      upgradeProfitSpeedBtn.textContent =
+        "收益速度：花费 $" +
+        formatDigits(spdCost) +
+        " → " +
+        formatDigits(nextPs) +
+        " 次/秒";
+      upgradeProfitSpeedBtn.setAttribute(
+        "aria-label",
+        canAffordSpeed
+          ? "花费 " +
+            spdCost +
+            " 美元，将收益速度提高到每秒 " +
+            nextPs +
+            " 次"
+          : "还需 " + spdCost + " 美元才能进行下一次收益速度升级"
+      );
+    }
+
+    function syncMobileControls() {
+      const mq = window.matchMedia("(max-width: 768px)");
+      mobileControls.setAttribute("aria-hidden", mq.matches ? "false" : "true");
+
+      touchSpaceUpgrade.disabled = upgradeBtn.disabled;
+      touchSpaceUpgrade.setAttribute(
+        "aria-label",
+        (upgradeBtn.getAttribute("aria-label") || "升级空格收入") +
+          "。费用 $" +
+          formatDigits(upgradeCost()) +
+          "。"
+      );
+
+      if (!storeUnlocked) {
+        touchStore.disabled = unlockStoreBtn.disabled;
+        touchProfitSpeed.disabled = true;
+        touchStore.setAttribute(
+          "aria-label",
+          (unlockStoreBtn.getAttribute("aria-label") || "解锁店铺") +
+            "。费用 $" +
+            formatDigits(STORE_UNLOCK_COST) +
+            "。"
+        );
+        touchProfitSpeed.setAttribute(
+          "aria-label",
+          "请先解锁店铺，再升级收益速度"
+        );
+      } else {
+        touchStore.disabled = upgradeStoreBtn.disabled;
+        touchProfitSpeed.disabled = upgradeProfitSpeedBtn.disabled;
+        touchStore.setAttribute(
+          "aria-label",
+          (upgradeStoreBtn.getAttribute("aria-label") || "升级店铺单次收益") +
+            "。费用 $" +
+            formatDigits(nextStoreUpgradeCost()) +
+            "。"
+        );
+        touchProfitSpeed.setAttribute(
+          "aria-label",
+          (upgradeProfitSpeedBtn.getAttribute("aria-label") || "升级收益速度") +
+            "。费用 $" +
+            formatDigits(nextProfitSpeedUpgradeCost()) +
+            "。"
+        );
+      }
+    }
+
+    function flushDisplay() {
+      renderFrame = null;
+      digitsEl.textContent = formatDigits(money);
+      syncUpgradeUI();
+      syncStoreUI();
+      syncMobileControls();
+    }
+
+    function scheduleDisplay() {
+      if (renderFrame == null) {
+        renderFrame = requestAnimationFrame(flushDisplay);
+      }
+    }
+
+    function addMoney() {
+      money += perPress;
+      showProfitPop(perPress, "space");
+      scheduleDisplay();
+    }
+
+    function tryUpgrade() {
+      const cost = upgradeCost();
+      if (money < cost) return;
+      money -= cost;
+      perPress += 1;
+      scheduleDisplay();
+    }
+
+    function tryUnlockStore() {
+      if (storeUnlocked) return;
+      if (money < STORE_UNLOCK_COST) return;
+      money -= STORE_UNLOCK_COST;
+      storeUnlocked = true;
+      passivePerSec = 1;
+      passiveUpgradesDone = 0;
+      ensurePassiveTimer();
+      scheduleDisplay();
+    }
+
+    function tryUpgradeStore() {
+      if (!storeUnlocked) return;
+      const cost = nextStoreUpgradeCost();
+      if (money < cost) return;
+      money -= cost;
+      passivePerSec += 1;
+      passiveUpgradesDone += 1;
+      scheduleDisplay();
+    }
+
+    function tryUpgradeProfitSpeed() {
+      if (!storeUnlocked) return;
+      const cost = nextProfitSpeedUpgradeCost();
+      if (money < cost) return;
+      money -= cost;
+      profitSpeedUpgrades += 1;
+      scheduleDisplay();
+    }
+
+    function tryStoreAction() {
+      if (!storeUnlocked) tryUnlockStore();
+      else tryUpgradeStore();
+    }
+
+    flushDisplay();
+
+    window.matchMedia("(max-width: 768px)").addEventListener("change", () => {
+      flushDisplay();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.key === " ") {
+        e.preventDefault();
+        addMoney();
+        return;
+      }
+      if (e.code === "KeyU" && !e.repeat) {
+        tryUpgrade();
+        return;
+      }
+      if (e.code === "KeyS" && !e.repeat) {
+        tryStoreAction();
+        return;
+      }
+      if (e.code === "KeyP" && !e.repeat) {
+        tryUpgradeProfitSpeed();
+      }
+    });
+
+    upgradeBtn.addEventListener("click", () => tryUpgrade());
+    unlockStoreBtn.addEventListener("click", () => tryUnlockStore());
+    upgradeStoreBtn.addEventListener("click", () => tryUpgradeStore());
+    upgradeProfitSpeedBtn.addEventListener("click", () => tryUpgradeProfitSpeed());
+
+    touchEarn.addEventListener("click", () => addMoney());
+    touchSpaceUpgrade.addEventListener("click", () => tryUpgrade());
+    touchStore.addEventListener("click", () => tryStoreAction());
+    touchProfitSpeed.addEventListener("click", () => tryUpgradeProfitSpeed());
+  </script>
+</body>
+</html>
